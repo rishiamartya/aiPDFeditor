@@ -17,6 +17,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
 
     func applicationDidFinishLaunching(_ notification: Notification) {
 
+        if let iconURL = Bundle.main.url(
+            forResource: "AppIcon",
+            withExtension: "icns"
+        ), let icon = NSImage(contentsOf: iconURL) {
+            NSApp.applicationIconImage = icon
+        }
+
+
         let configuration = WKWebViewConfiguration()
         webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = self

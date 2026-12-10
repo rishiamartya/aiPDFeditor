@@ -14,28 +14,37 @@ A lightweight, local-first PDF editor for macOS.
 
 ## Features
 
-- Inline text and paragraph editing
-- Automatic text fitting
+- Direct inline PDF text editing
+- Paragraph editing and automatic text fitting
 - Table and cell editing
 - Image replacement and removal
-- OCR for scanned documents
+- OCR for scanned PDFs
 - Editable Microsoft Word export
 - PDF export
 - Undo and redo
-- Local project recovery
+- Local project saving and recovery
 
 ## Installation
 
 1. Download the DMG matching your Mac architecture.
 2. Open the DMG.
 3. Drag aiPDFeditor into Applications.
-4. Launch aiPDFeditor.
+4. Launch the application.
 
-The application is currently ad-hoc signed and not notarised.
-
-## Architecture
+## Technology
 
 Swift, WebKit, Python, NiceGUI, PyMuPDF,
 pdf2docx and Tesseract.
 
-Document processing takes place locally.
+## Privacy
+
+Document processing is performed locally.
+
+## Release information
+
+The application is ad-hoc signed and not Apple-notarised.
+Compatibility with other Macs requires further testing.
+
+## Developer
+
+Amartya Rishi
