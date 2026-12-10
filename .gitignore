@@ -16,3 +16,22 @@ build/
 dist/
 .swiftpm/
 .build/
+
+# Private and generated files
+*.pem
+*.key
+*.p12
+*.pfx
+*.dmg
+*.log
+.env
+.env.*
+storage/
+uploads/
+outputs/
+backups/
+build/
+dist/
+.venv/
+__pycache__/
+.DS_Store

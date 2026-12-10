@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use aiPDFeditor in your work, please cite it and acknowledge its original developer."
+title: "aiPDFeditor"
+type: software
+authors:
+  - family-names: "Rishi"
+    given-names: "Amartya"
+version: "1.0.0"
+repository-code: "https://github.com/rishiamartya/aiPDFeditor"
+url: "https://github.com/rishiamartya/aiPDFeditor"
+license: MIT
+abstract: "A lightweight, local-first PDF editor for macOS."
+keywords:
+  - PDF
+  - PDF editing
+  - OCR
+  - macOS
+  - document reconstruction
+  - Python
+  - Swift
