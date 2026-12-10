@@ -1,31 +1,41 @@
-# aiPDFeditor
+<p align="center">
+  <img src="assets/logo.svg" width="128">
+</p>
 
-A lightweight intelligent PDF editor built using Python.
+<h1 align="center">aiPDFeditor</h1>
+
+<p align="center">
+A lightweight, local-first PDF editor for macOS.
+</p>
+
+## Download
+
+[Download aiPDFeditor for macOS](https://github.com/rishiamartya/aiPDFeditor/releases/latest)
 
 ## Features
 
-- Direct inline PDF text editing
-- Intelligent text fitting
-- Paragraph editing
+- Inline text and paragraph editing
+- Automatic text fitting
 - Table and cell editing
 - Image replacement and removal
-- OCR
+- OCR for scanned documents
 - Editable Microsoft Word export
 - PDF export
 - Undo and redo
-- Local document recovery
+- Local project recovery
 
-## Technology
+## Installation
 
-Python, NiceGUI, PyMuPDF, pdf2docx and Tesseract.
+1. Download the DMG matching your Mac architecture.
+2. Open the DMG.
+3. Drag aiPDFeditor into Applications.
+4. Launch aiPDFeditor.
 
-## Run locally
+The application is currently ad-hoc signed and not notarised.
 
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python app.py
+## Architecture
 
-## macOS application
+Swift, WebKit, Python, NiceGUI, PyMuPDF,
+pdf2docx and Tesseract.
 
-Native SwiftUI wrapper planned.
+Document processing takes place locally.

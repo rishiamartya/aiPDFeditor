@@ -8,7 +8,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
     var server: Process?
     var attempts = 0
 
-    let project = "/Users/amartyarishi/Downloads/aiPDFeditor"
+
+    let project = FileManager.default.urls(
+        for: .applicationSupportDirectory,
+        in: .userDomainMask
+    )[0].appendingPathComponent("aiPDFeditor").path
     let address = URL(string: "http://127.0.0.1:8080")!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -47,23 +51,39 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         NSApp.activate(ignoringOtherApps: true)
     }
 
+
     func startServer() {
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: project + "/.venv/bin/python")
-        process.arguments = ["app.py"]
-        process.currentDirectoryURL = URL(fileURLWithPath: project)
 
-        var environment = ProcessInfo.processInfo.environment
-        environment["TESSDATA_PREFIX"] =
-            FileManager.default.fileExists(atPath: "/opt/homebrew/share/tessdata")
-            ? "/opt/homebrew/share/tessdata"
-            : "/usr/local/share/tessdata"
-
-        process.environment = environment
+        guard let resources = Bundle.main.resourceURL else {
+            showError("Application resources not found.")
+            return
+        }
 
         do {
+            try FileManager.default.createDirectory(
+                atPath: project,
+                withIntermediateDirectories: true,
+                attributes: nil
+            )
+
+            process.executableURL = resources
+                .appendingPathComponent("backend")
+                .appendingPathComponent("aiPDFengine")
+
+            process.currentDirectoryURL =
+                URL(fileURLWithPath: project)
+
+            var environment = ProcessInfo.processInfo.environment
+
+            environment["TESSDATA_PREFIX"] = resources
+                .appendingPathComponent("tessdata").path
+
+            process.environment = environment
+
             try process.run()
             server = process
+
         } catch {
             showError(error.localizedDescription)
         }
