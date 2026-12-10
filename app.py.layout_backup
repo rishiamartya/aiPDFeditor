@@ -1,0 +1,292 @@
+import base64
+import inspect
+import pymupdf
+from nicegui import ui
+
+
+
+@ui.page('/')
+def main():
+
+    ui.colors(
+        primary='#2563eb',
+        secondary='#475569',
+        accent='#0ea5e9',
+    )
+
+    ui.add_head_html('''
+    <style>
+    body {
+        background: #f1f5f9;
+        font-family: Arial, sans-serif;
+    }
+    .nicegui-content {
+        padding: 0;
+        gap: 0;
+    }
+    </style>
+    ''')
+
+    state = {
+        'doc': None,
+        'page': 0,
+        'zoom': 1.0,
+        'filename': '',
+    }
+
+    def render():
+        doc = state['doc']
+        if doc is None:
+            return
+
+        page = doc[state['page']]
+        pix = page.get_pixmap(
+            matrix=pymupdf.Matrix(1.8, 1.8),
+            alpha=False,
+        )
+
+        encoded = base64.b64encode(
+            pix.tobytes('png')
+        ).decode()
+
+        preview.set_source(
+            f'data:image/png;base64,{encoded}'
+        )
+        preview.style(
+            f'width: {page.rect.width * state["zoom"]}px;'
+            'max-width: none;'
+        )
+
+        page_label.set_text(
+            f'{state["page"] + 1} / {len(doc)}'
+        )
+        zoom_label.set_text(
+            f'{round(state["zoom"] * 100)}%'
+        )
+        file_label.set_text(state['filename'])
+        welcome.set_visibility(False)
+        preview.set_visibility(True)
+
+    async def upload_pdf(e):
+        try:
+            if hasattr(e, 'file'):
+                data = e.file.read()
+                if inspect.isawaitable(data):
+                    data = await data
+                filename = e.file.name
+            else:
+                data = e.content.read()
+                filename = e.name
+
+            doc = pymupdf.open(
+                stream=data, filetype='pdf'
+            )
+
+            if doc.needs_pass:
+                doc.close()
+                ui.notify(
+                    'Password-protected PDF',
+                    type='warning'
+                )
+                return
+
+            if len(doc) == 0:
+                doc.close()
+                raise ValueError('PDF contains no pages')
+
+            if state['doc'] is not None:
+                state['doc'].close()
+
+            state.update(
+                doc=doc,
+                page=0,
+                zoom=1.0,
+                filename=filename,
+            )
+
+            render()
+            ui.notify(
+                'PDF loaded successfully',
+                type='positive'
+            )
+
+        except Exception as error:
+            ui.notify(str(error), type='negative')
+
+    def navigate(direction):
+        if state['doc'] is not None:
+            state['page'] = max(
+                0,
+                min(
+                    len(state['doc']) - 1,
+                    state['page'] + direction
+                )
+            )
+            render()
+
+    def zoom(direction):
+        state['zoom'] = max(
+            0.25,
+            min(3.0, state['zoom'] + direction)
+        )
+        render()
+
+    def reset_zoom():
+        state['zoom'] = 1.0
+        render()
+
+    with ui.header().classes(
+        'items-center bg-slate-900 text-white px-5'
+    ):
+        ui.icon('picture_as_pdf', size='32px')
+        ui.label('aiPDFeditor').classes(
+            'text-2xl font-bold'
+        )
+        ui.label('Intelligent PDF Editor').classes(
+            'text-sm text-slate-300'
+        )
+        ui.space()
+        file_label = ui.label('No document loaded')
+
+    with ui.row().classes(
+        'w-full items-center bg-white px-4 py-2 '
+        'shadow-sm gap-3'
+    ):
+        ui.button(
+            'Open PDF',
+            icon='upload_file',
+            on_click=lambda: upload_dialog.open()
+        )
+
+        ui.separator().props('vertical')
+
+        ui.button(
+            icon='chevron_left',
+            on_click=lambda: navigate(-1)
+        ).props('flat round')
+
+        page_label = ui.label('0 / 0')
+
+        ui.button(
+            icon='chevron_right',
+            on_click=lambda: navigate(1)
+        ).props('flat round')
+
+        ui.separator().props('vertical')
+
+        ui.button(
+            icon='remove',
+            on_click=lambda: zoom(-0.1)
+        ).props('flat round')
+
+        zoom_label = ui.label('100%')
+
+        ui.button(
+            icon='add',
+            on_click=lambda: zoom(0.1)
+        ).props('flat round')
+
+        ui.button(
+            'Reset',
+            on_click=reset_zoom
+        ).props('flat')
+
+    with ui.row().classes(
+        'w-full flex-nowrap gap-0'
+    ).style('height: calc(100vh - 125px)'):
+
+        with ui.column().classes(
+            'bg-white p-4 gap-4 border-r shrink-0'
+        ).style('width: 210px'):
+
+            ui.label('WORKSPACE').classes(
+                'text-xs font-bold text-slate-500'
+            )
+
+            ui.button(
+                'Open document',
+                icon='folder_open',
+                on_click=lambda: upload_dialog.open()
+            ).props('flat').classes('w-full')
+
+            ui.separator()
+
+            ui.label('EDITOR TOOLS').classes(
+                'text-xs font-bold text-slate-500'
+            )
+
+            for icon, label in [
+                ('edit', 'Edit Text'),
+                ('table_chart', 'Edit Tables'),
+                ('image', 'Edit Images'),
+                ('document_scanner', 'OCR'),
+                ('auto_awesome', 'AI Reconstruct'),
+                ('description', 'Export Word'),
+                ('download', 'Export PDF'),
+            ]:
+                ui.button(
+                    label, icon=icon
+                ).props('flat disable').classes('w-full')
+
+        with ui.scroll_area().classes(
+            'flex-grow bg-slate-200'
+        ):
+            with ui.column().classes(
+                'w-full items-center p-8'
+            ):
+                with ui.column().classes(
+                    'items-center gap-4 p-12'
+                ) as welcome:
+
+                    ui.icon(
+                        'picture_as_pdf',
+                        size='90px'
+                    ).classes('text-blue-600')
+
+                    ui.label('Welcome to aiPDFeditor').classes(
+                        'text-3xl font-bold text-slate-800'
+                    )
+
+                    ui.label(
+                        'Open a PDF to begin editing'
+                    ).classes('text-slate-500')
+
+                    ui.button(
+                        'Choose PDF',
+                        icon='upload_file',
+                        on_click=lambda: upload_dialog.open()
+                    )
+
+                preview = ui.image().classes(
+                    'shadow-lg bg-white'
+                )
+                preview.set_visibility(False)
+
+    with ui.dialog() as upload_dialog:
+        with ui.card().classes('w-96'):
+            ui.label('Open PDF Document').classes(
+                'text-xl font-bold'
+            )
+
+            ui.upload(
+                on_upload=upload_pdf,
+                auto_upload=True,
+                max_files=1,
+                max_file_size=100 * 1024 * 1024,
+            ).props(
+                'accept=".pdf"'
+            ).classes('w-full')
+
+            ui.button(
+                'Close',
+                on_click=upload_dialog.close
+            ).props('flat')
+
+
+ui.run(
+    title='aiPDFeditor',
+    host='127.0.0.1',
+    port=8080,
+    reload=False,
+    show=True,
+)
